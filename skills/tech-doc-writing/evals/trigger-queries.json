@@ -38,5 +38,17 @@
   {
     "query": "昨日の 504 エラーの原因を調べて。CloudWatch のログはこれ",
     "should_trigger": false
+  },
+  {
+    "query": "API のレート制限の設計メモを書いて。読むのは実装担当。方式はトークンバケットで決定済みで、上限値だけまだ未定",
+    "should_trigger": true
+  },
+  {
+    "query": "キャッシュ層の設計メモを書きたい。Redis を使い、TTL は 5 分、無効化は更新イベントで行うと決まった。読むのは実装チーム",
+    "should_trigger": true
+  },
+  {
+    "query": "管理画面にダッシュボードを追加する設計書を書きたい。誰向けで何を表示するかもまだ決まってない",
+    "should_trigger": false
   }
 ]
