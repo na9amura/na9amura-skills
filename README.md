@@ -24,6 +24,9 @@ skills/<name>/
     └── trigger-queries.json  # description で正しく起動するかの評価クエリ
 scripts/
 └── validate_skills.py        # 静的検査
+docs/
+├── install-desktop.md        # デスクトップアプリ・claude.ai への導入手順
+└── install-claude-code.md    # Claude Code への導入手順
 .claude-plugin/
 └── marketplace.json          # claude.ai・Claude Code に配布するプラグインの定義
 ```
@@ -94,18 +97,9 @@ skill-creator の `scripts/run_eval.py` / `run_loop.py` に `--eval-set` で渡�
 
 ### 初回の登録
 
-1. claude.ai の Customize → Plugins で、Add → Add marketplace → Add from a repository を選ぶ。
-2. `na9amura/skills` を入力する。
-3. 表示されたプラグイン `doc-writing` を Install する。スキルの評価もするなら `writing-skill-eval` も Install する。
-
-Claude Code では次のとおり。
-
-```sh
-/plugin marketplace add na9amura/skills
-/plugin install doc-writing@na9amura-skills
-/plugin install writing-skill-eval@na9amura-skills
-```
+- [デスクトップアプリへのインストール](docs/install-desktop.md)（claude.ai も同じ操作）
+- [Claude Code へのインストール](docs/install-claude-code.md)
 
 ### 変更の反映
 
-main にマージしたあと、claude.ai の Customize → Plugins で、マーケットプレイス `na9amura-skills` の Update を押す。`version` を指定していないので、最新のコミットが取り込まれる。
+main にマージしたあと、上の 2 つの文書の「更新」に従って取り込む。`version` を指定していないので、最新のコミットが取り込まれる。
