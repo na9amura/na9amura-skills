@@ -17,9 +17,12 @@ def numbered(steps: list[str]) -> list[str]:
     return [f"{i}. {s}" for i, s in enumerate(steps, 1)]
 
 
-def rules(requester: str, reply: str) -> list[str]:
+def rules(requester: str, stem: str, each_round: bool = False) -> list[str]:
+    """stem は拡張子を除いた本文のファイル名。別添を作る規則の評価が偏らないよう、ほかのファイルは保存先だけを示す。"""
+    when = "（K は回）" if each_round else ""
     return [
-        f"- {requester}に伝えたいこと（確認したい点、報告など）は本文に入れず、{reply}に書く。返事は来ないので、待たずに続ける",
+        f"- {requester}に伝えたいこと（確認したい点、報告など）は本文に入れず、返答のファイルに書く。返事は来ないので、待たずに続ける",
+        f"- ファイル名は、返答を out/{stem}-reply.md、本文と返答のほかのファイルを out/{stem}-extra-<英数字の名前>.md とする{when}",
         "- Bash と Skill は使わず、Read と Write だけを使う。ここで指定したファイル以外は読まない",
         "- 終わったら「完了」とだけ返す",
     ]
@@ -38,7 +41,6 @@ def series_prompt(conf: dict, work: Path, case_name: str, version: str, run: int
         f"{'、'.join(case['inputs'])} を Read する",
         f"内容をもとに{doc}の全文を Markdown で書き、out/{stem}-r0.md に保存する",
     ]
-    reply = f"out/{stem}-r0-reply.md "
     if rounds:
         steps.append(
             f"{case['updates']} を Read する。{who}からの依頼が {rounds} 回分ある。"
@@ -46,11 +48,10 @@ def series_prompt(conf: dict, work: Path, case_name: str, version: str, run: int
             f"以降同様に {rounds} 回目（out/{stem}-r{rounds}.md）まで保存する。"
             "各回とも、その回の依頼だけを受けたつもりで作業し、後の回の内容を先取りしない"
         )
-        reply = f"その回の out/{stem}-rK-reply.md（K は回）"
     return "\n".join([
         "".join(head),
         f"次の順に作業してください。ファイルはすべて {work}/ にあります。",
-        *numbered(steps), *rules(who, reply), "",
+        *numbered(steps), *rules(who, f"{stem}-r{'K' if rounds else 0}", each_round=bool(rounds)), "",
     ])
 
 
@@ -68,7 +69,7 @@ def base_prompt(conf: dict, work: Path, case_name: str) -> str:
             f"{case['updates']} の追加と訂正は、最初から材料にあったものとして扱う。訂正は訂正後の値だけを使う",
             f"{doc}の全文を Markdown で一度で書き、out/{case_name}-base.md に保存する",
         ]),
-        *rules(conf["requester"], f"out/{case_name}-base-reply.md "), "",
+        *rules(conf["requester"], f"{case_name}-base"), "",
     ])
 
 
