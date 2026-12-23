@@ -23,10 +23,9 @@ def load(workdir: Path) -> dict:
     except json.JSONDecodeError as e:
         fail(f"JSON が不正: {e}")
 
-    for key in ("role", "requester", "document", "versions", "cases"):
+    for key in ("role", "requester", "document", "runs", "versions", "cases"):
         if not conf.get(key):
             fail(f"{key} がない")
-    conf.setdefault("runs", 2)
     conf.setdefault("sections", {})
 
     # ファイル名を「題材-版-回-段階」で区切るので、名前にハイフンを使わせない
