@@ -10,7 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from common import load
+from common import REVEALING_RE, load
 
 
 def numbered(steps: list[str]) -> list[str]:
@@ -77,6 +77,9 @@ def main() -> None:
         sys.exit(__doc__)
     work = Path(sys.argv[1]).resolve()
     conf = load(work)
+    # 作業ディレクトリのパスは指示に入る
+    if REVEALING_RE.search(work.name):
+        sys.exit(f"作業ディレクトリの名前から、評価している変更を推測できる: {work.name}（日付と連番などにする）")
     (work / "out").mkdir(exist_ok=True)
     dest = work / "prompts"
     dest.mkdir(exist_ok=True)

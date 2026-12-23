@@ -8,6 +8,10 @@ import sys
 from pathlib import Path
 
 NAME_RE = re.compile(r"^[A-Za-z0-9_]+$")
+LABEL_RE = re.compile(r"^\w+$")
+# 生成役の指示に入ると、どの版かを推測できる語
+REVEALING_RE = re.compile(r"(?i)(?<![a-z])(before|after|old|new|main|fix|base|pr[-_#]?\d+)(?![a-z])|変更|修正|前|後")
+BASE_LABEL = "一度で書いた版"
 
 
 def fail(message: str) -> None:
@@ -23,7 +27,7 @@ def load(workdir: Path) -> dict:
     except json.JSONDecodeError as e:
         fail(f"JSON が不正: {e}")
 
-    for key in ("role", "requester", "document", "runs", "versions", "cases"):
+    for key in ("role", "requester", "document", "runs", "versions", "labels", "cases"):
         if not conf.get(key):
             fail(f"{key} がない")
     conf.setdefault("sections", {})
@@ -32,8 +36,16 @@ def load(workdir: Path) -> dict:
     for name in [*conf["versions"], *conf["cases"]]:
         if not NAME_RE.match(name):
             fail(f"題材と版の名前は英数字とアンダースコアだけにする: {name}")
-    if "base" in conf["versions"]:
-        fail("版の名前に base は使えない（一度で書いた版の名前）")
+    for version, file in conf["versions"].items():
+        for name in filter(None, (version, file)):
+            if REVEALING_RE.search(name):
+                fail(f"どの版かを推測できる名前は使えない: {name}（p、q のような名前にし、意味は labels に書く）")
+    labels = conf["labels"]
+    if set(labels) != set(conf["versions"]) or len(set(labels.values())) != len(labels):
+        fail("labels には、versions と同じ名前ごとに、重ならない表示名を書く")
+    for label in labels.values():
+        if not LABEL_RE.match(label) or label == BASE_LABEL:
+            fail(f"表示名は文字、数字、アンダースコアだけにし、「{BASE_LABEL}」は使わない: {label}")
 
     missing = [f for f in conf["versions"].values() if f and not (workdir / f).is_file()]
     for name, case in conf["cases"].items():
@@ -64,3 +76,11 @@ def drafts(conf: dict, case: str) -> list[tuple[str, list[str]]]:
     if rounds:
         series.append((f"{case}-base", [f"{case}-base.md"]))
     return series
+
+
+def display(conf: dict, series: str) -> str:
+    """稿の系列名を、表示名を使った名前にする（library-p-1 → library-変更前-1）。"""
+    if series.endswith("-base"):
+        return f"{series.removesuffix('-base')}-{BASE_LABEL}"
+    case, version, run = series.split("-")
+    return f"{case}-{conf['labels'][version]}-{run}"

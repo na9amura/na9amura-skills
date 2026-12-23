@@ -40,8 +40,9 @@
   "requester": "依頼者",
   "document": "設計メモ",
   "runs": 2,
-  "versions": {"before": "before.md", "after": "after.md"},
-  "base_version": "after",
+  "versions": {"p": "p.md", "q": "q.md"},
+  "labels": {"p": "変更前", "q": "変更後"},
+  "base_version": "q",
   "cases": {
     "library": {
       "inputs": ["library.md"],
@@ -62,7 +63,8 @@
 | --- | --- |
 | `role`、`requester`、`document` | 生成役への指示に入る語。`document` は題材をまたいで同じ語になるので、型が違う題材を混ぜるときは「文書」とする |
 | `runs` | 各版の回数。SKILL.md の手順 3 でユーザーに確認した値を書く |
-| `versions` | 版の名前とファイル。スキルなしの条件は `null` にする。名前は英数字とアンダースコアだけを使う |
+| `versions` | 版の名前とファイル。スキルなしの条件は `null` にする。名前とファイル名は生成役の指示に入るので、`p`、`q` のような意味のない英数字にする。`before`、`after`、PR 番号などはスクリプトが受け付けない |
+| `labels` | 版ごとの表示名。集計の表、稿の一覧、Artifacts の名前に使う。生成役の指示には入らない |
 | `base_version` | 一度で書いた版に使うスキル。更新の比較では必須 |
 | `updates`、`rounds` | 更新の依頼と回数。初稿の比較では両方を省く |
 | `added` | 更新で入った数字。最終稿に残るはずの値だけを書く（訂正された値は訂正後）。全部が 1 回ずつなら、合計は項目数と同じになる |

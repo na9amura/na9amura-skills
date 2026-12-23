@@ -12,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from common import drafts, load
+from common import display, drafts, load
 
 
 def main() -> int:
@@ -36,8 +36,8 @@ def main() -> int:
         return f"[{label}]({prefix}{name})"
 
     lines = ["# 生成した稿の一覧", "",
-             "r0 は初稿、r1 以降は各回の依頼を反映した稿。base は、すべての依頼を最初から渡して一度で書いた版。返答は、生成役が依頼者に伝えた確認事項。", ""]
-    lines += [f"- {v}：{f or 'スキルなし'}" for v, f in conf["versions"].items()]
+             "r0 は初稿、r1 以降は各回の依頼を反映した稿。「一度で書いた版」（ファイル名では base）は、すべての依頼を最初から渡して書いた稿。返答は、生成役が依頼者に伝えた確認事項。", ""]
+    lines += [f"- {conf['labels'][v]}：{f or 'スキルなし'}（ファイル名では {v}）" for v, f in conf["versions"].items()]
     for name in conf["cases"]:
         rounds = conf["cases"][name]["rounds"]
         lines += ["", f"## {name}", "",
@@ -49,7 +49,7 @@ def main() -> int:
                 for k, f in enumerate(files)
             ]
             lines.append("| {} | {} | {} | {} |".format(
-                series, link(label, files[-1]),
+                display(conf, series), link(label, files[-1]),
                 " ".join(link(f"r{k}", f) for k, f in enumerate(files[:-1])) or "なし",
                 " ".join(filter(None, replies)) or "なし",
             ))

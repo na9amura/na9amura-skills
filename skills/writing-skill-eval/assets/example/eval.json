@@ -4,10 +4,14 @@
   "document": "設計メモ",
   "runs": 2,
   "versions": {
-    "before": "before.md",
-    "after": "after.md"
+    "p": "p.md",
+    "q": "q.md"
   },
-  "base_version": "after",
+  "labels": {
+    "p": "変更前",
+    "q": "変更後"
+  },
+  "base_version": "q",
   "cases": {
     "library": {
       "inputs": ["library.md"],

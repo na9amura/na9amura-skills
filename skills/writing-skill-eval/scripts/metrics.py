@@ -14,7 +14,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from common import drafts, load
+from common import display, drafts, load
 
 LONG_SENTENCE = 80
 LONG_HEADING = 20
@@ -136,7 +136,7 @@ def main() -> int:
         print(table(
             ["稿", "初稿の字数", "最終稿の字数", "増え方（倍）", "文の数", "平均の文長", f"{LONG_SENTENCE} 字超の文",
              "見出し", f"{LONG_HEADING} 字超の見出し", "句読点・コロン・疑問符入りの見出し", "太字", "「なお」", "前述・後述"],
-            [[s, m["first_chars"], m["chars"], m["growth"], m["sentences"], m["avg"], m["long_sentences"], m["headings"],
+            [[display(conf, s), m["first_chars"], m["chars"], m["growth"], m["sentences"], m["avg"], m["long_sentences"], m["headings"],
               m["long_headings"], m["punct_headings"], m["bold"], m["nao"], m["xref"]] for s, m in final.items()],
         ))
         for key, title in (("added", "更新で入った数字・事実の出現回数"), ("terms", "語の出現回数")):
@@ -146,20 +146,20 @@ def main() -> int:
                 rows = []
                 for s, m in final.items():
                     counts = list(m[key].values())
-                    rows.append([s, *counts] + ([sum(counts), sum(c == 0 for c in counts)] if key == "added" else []))
+                    rows.append([display(conf, s), *counts] + ([sum(counts), sum(c == 0 for c in counts)] if key == "added" else []))
                 print(f"\n### {title}\n")
                 print(table(head, rows))
         if case.get("stale"):
             print("\n### 訂正前の値が残っている行\n")
-            hits = [f"- {s}「{t}」: {line}" for s, m in final.items() for t, ls in m["stale"].items() for line in ls]
+            hits = [f"- {display(conf, s)}「{t}」: {line}" for s, m in final.items() for t, ls in m["stale"].items() for line in ls]
             print("\n".join(hits) or "該当なし")
         for label in conf["sections"]:
             print(f"\n### {label}の数（左から r0、r1、…）\n")
-            print(table(["稿", "数"], [[s, " → ".join("節なし" if c is None else str(c) for c in t[label])] for s, t in trend.items()]))
+            print(table(["稿", "数"], [[display(conf, s), " → ".join("節なし" if c is None else str(c) for c in t[label])] for s, t in trend.items()]))
         print()
         result[name] = {"final": final, "sections": trend}
 
-    (work / "metrics.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    (work / "metrics.json").write_text(json.dumps({"labels": conf["labels"], "cases": result}, ensure_ascii=False, indent=2), encoding="utf-8")
     if missing:
         print(f"欠けている稿 {len(missing)} 本: {', '.join(missing)}")
     return 1 if missing else 0

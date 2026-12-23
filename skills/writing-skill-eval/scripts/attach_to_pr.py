@@ -4,7 +4,7 @@
 使い方: python3 attach_to_pr.py <作業ディレクトリ> <owner/repo> <PR 番号> [--with-first] [--send]
 --send を付けないと、添付するものの一覧と、リポジトリが公開かどうかだけを表示する。
 添付するのは report.md、各稿の最終稿、base。--with-first を付けると初稿（r0）も添付する。
-同じ名前で添付済みのものは、新しい内容に更新される。
+名前は eval.json の labels の表示名を使う（例：library-変更前-1-r5）。同じ名前で添付済みのものは、新しい内容に更新される。
 """
 
 from __future__ import annotations
@@ -14,8 +14,9 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
-from common import drafts, load
+from common import display, drafts, load
 
 # https://docs.github.com/rest/pulls/artifacts （パブリックプレビュー。変わることがある）
 API_VERSION = "2026-03-10"
@@ -44,9 +45,9 @@ def main() -> int:
 
     items = [("00-report", work / "report.md")]
     for case in conf["cases"]:
-        for _, files in drafts(conf, case):
+        for series, files in drafts(conf, case):
             picked = [files[0]] if args.with_first and len(files) > 1 else []
-            items += [(f.removesuffix(".md"), work / "out" / f) for f in [*picked, files[-1]]]
+            items += [(display(conf, series) + f.removesuffix(".md").removeprefix(series), work / "out" / f) for f in [*picked, files[-1]]]
     missing = [str(p) for _, p in items if not p.is_file()]
     if missing:
         sys.exit(f"ファイルがない: {', '.join(missing)}")
@@ -61,7 +62,7 @@ def main() -> int:
     for name, path in items:
         if args.send:
             try:
-                gh("-X", "PUT", f"repos/{args.repo}/pulls/{args.number}/artifacts/{name}",
+                gh("-X", "PUT", f"repos/{args.repo}/pulls/{args.number}/artifacts/{quote(name)}",
                    payload={"type": "generic", "body": path.read_text(encoding="utf-8")})
             except RuntimeError as e:
                 failed.append(name)
