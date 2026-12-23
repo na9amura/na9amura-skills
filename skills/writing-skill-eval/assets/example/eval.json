@@ -1,0 +1,29 @@
+{
+  "role": "技術文書の作成を手伝う AI",
+  "requester": "依頼者",
+  "document": "設計メモ",
+  "runs": 2,
+  "versions": {
+    "p": "p.md",
+    "q": "q.md"
+  },
+  "labels": {
+    "p": "変更前",
+    "q": "変更後"
+  },
+  "base_version": "q",
+  "cases": {
+    "library": {
+      "inputs": ["library.md"],
+      "updates": "library-updates.md",
+      "rounds": 5,
+      "added": ["45%", "8日", "80件", "7館"],
+      "stale": [
+        "60件",
+        "180分",
+        "3時間"
+      ],
+      "terms": ["予約番号", "未確認"]
+    }
+  }
+}
