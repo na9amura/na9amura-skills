@@ -6,6 +6,7 @@ Claude 用のスキルを管理するリポジトリ。ここが正で、claude.
 | --- | --- |
 | [tech-doc-writing](skills/tech-doc-writing/SKILL.md) | 手順書、リファレンス、障害報告、リリースノート、設計メモなど、決まったことを書く技術文書 |
 | [product-spec-drafting](skills/product-spec-drafting/SKILL.md) | 未決が多い企画・設計文書の初版。論点を出して企画者に決めてもらう |
+| [writing-skill-eval](skills/writing-skill-eval/SKILL.md) | 文章を書くスキルの変更に効果があるかを、変更前後の出力を比べて確かめる |
 | [skill-creator](skills/skill-creator/SKILL.md) | このリポジトリにスキルを追加・更新する |
 
 claude.ai 以外のエージェントで使うときは、スキルのフォルダをそのエージェントのスキルディレクトリにコピーする（例: `cp -R skills/tech-doc-writing ~/.claude/skills/`）。置き場所と読み込み方はエージェントごとに違うので、各ドキュメントで確かめる。
@@ -68,6 +69,10 @@ claude plugin eval . --runs 1 --allow-tools Write,Edit
 
 判定文は「スキルなしでは落ち、スキルありで通る」ものにする。どちらでも通る判定文は、スキルの効果を測れていない。結果を見て、差が出ない判定文は書き直す。
 
+### 変更前後の比較
+
+規則を足す・削る変更に効果があるかは、writing-skill-eval で確かめる。架空の題材で変更前後のスキルに文書を書かせ、重複や訂正漏れなどをスクリプトで数えてレポートにする。`claude plugin eval` は判定文に合うかを見るもので、変更で何がどれだけ変わったかは見ない。
+
 ### 起動の評価
 
 `trigger-queries.json` は `{"query": ..., "should_trigger": true/false}` の配列。`false` 側には、キーワードは近いが別のスキルを使うべき依頼を入れる（例: tech-doc-writing に対する企画書の依頼）。
@@ -76,12 +81,13 @@ skill-creator の `scripts/run_eval.py` / `run_loop.py` に `--eval-set` で渡�
 
 ## claude.ai への反映
 
-このリポジトリはプラグインマーケットプレイス `na9amura-skills` になっている（`.claude-plugin/marketplace.json`）。tech-doc-writing と product-spec-drafting は、プラグイン `doc-writing` としてまとめて配布する。skill-creator は含めない。
+このリポジトリはプラグインマーケットプレイス `na9amura-skills` になっている（`.claude-plugin/marketplace.json`）。tech-doc-writing と product-spec-drafting は、プラグイン `doc-writing` としてまとめて配布する。writing-skill-eval は、文書を書くだけの人には要らないので、別のプラグイン `writing-skill-eval` にする。skill-creator は含めない。
 
 | 対象 | 状態 |
 | --- | --- |
 | tech-doc-writing | プラグイン `doc-writing` に含める |
 | product-spec-drafting | プラグイン `doc-writing` に含める |
+| writing-skill-eval | プラグイン `writing-skill-eval` に含める |
 | skill-creator | 対象外。claude.ai では Anthropic 提供の skill-creator を使う |
 
 スキルを追加して配布するときは、`marketplace.json` の `skills` に `./skills/<name>` を足す。足さないスキルは配布されない。
@@ -90,13 +96,14 @@ skill-creator の `scripts/run_eval.py` / `run_loop.py` に `--eval-set` で渡�
 
 1. claude.ai の Customize → Plugins で、Add → Add marketplace → Add from a repository を選ぶ。
 2. `na9amura/skills` を入力する。
-3. 表示されたプラグイン `doc-writing` を Install する。
+3. 表示されたプラグイン `doc-writing` を Install する。スキルの評価もするなら `writing-skill-eval` も Install する。
 
 Claude Code では次のとおり。
 
 ```sh
 /plugin marketplace add na9amura/skills
 /plugin install doc-writing@na9amura-skills
+/plugin install writing-skill-eval@na9amura-skills
 ```
 
 ### 変更の反映

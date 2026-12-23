@@ -1,0 +1,12 @@
+[
+  {"query": "この PR で tech-doc-writing に足した規則、本当に効果があるか検証して", "should_trigger": true},
+  {"query": "文章スキルに「見出しは名詞句にする」を入れるメリットがあるか、実際に出力を比べて検討して", "should_trigger": true},
+  {"query": "#12 の変更を前回の評価と同じ方法で評価して。追記と訂正を何回か重ねるやつ", "should_trigger": true},
+  {"query": "product-spec-drafting の「書き方」の節、削っても出力が変わらないなら消したい。確かめてくれる？", "should_trigger": true},
+  {"query": "議事録スキルの description を変えたので、起動の仕方が変わっていないか見てほしい", "should_trigger": true},
+  {"query": "この障害報告、読みにくいところがないかレビューして", "should_trigger": false},
+  {"query": "新しく議事録を書くスキルを作りたい", "should_trigger": false},
+  {"query": "リリースノートを v2.4 の内容に更新して。追記が 3 件ある", "should_trigger": false},
+  {"query": "ログ調査スキルのスクリプトがエラーになる。直して", "should_trigger": false},
+  {"query": "検索の並び順を変えた A/B テストの結果を評価して", "should_trigger": false}
+]
